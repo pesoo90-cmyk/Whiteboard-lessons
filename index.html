@@ -75,7 +75,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-
 <h1>صانع دروس السبورة</h1>
 <button type="button" id="install" style="display:none;margin-top:8px">تثبيت كبرنامج على الجهاز</button>
 
-<p class="sub">اكتب الدرس بالشكل البسيط ده، واضغط “شغّل” يتكتب على سبورة. <small>(إصدار 9)</small></p>
+<p class="sub">اكتب الدرس بالشكل البسيط ده، واضغط “شغّل” يتكتب على سبورة. <small>(إصدار 11)</small></p>
 
 <div class="card">
 <h2>الدرس</h2>
@@ -105,9 +105,11 @@ details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-
 <code>arrow: أ | ب</code> سهم بين كلمتين<br>
 <code>tr: ترجمة</code> ترجمة صغيرة رمادي &nbsp; <code>rule: القاعدة</code> مربع القاعدة<br>
 <code>img: giraffe | monkey</code> صور من مكتبة الصور<br>
+<code>wait: 3</code> وقفة 3 ثواني عند المكان ده<br>
 <code>card: word | معنى | /IPA/</code> النطق اختياري (بيتحط تلقائي لكلمات كتير)
 </div></details>
 
+<div class="row"><input type="text" id="topic" placeholder="موضوع الدرس (مثلًا: المضارع البسيط للصف الرابع)" aria-label="موضوع الدرس"><button type="button" class="alt" id="topicgo">اكتب لي درس</button></div>
 <div class="row"><label for="photo" class="btn-l">تحويل صورة سبورة لدرس</label><input type="file" id="photo" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></div>
 </div>
 
@@ -145,6 +147,8 @@ details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-
 <div style="height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px"><div id="vometer" style="height:100%;width:0;background:var(--btn)"></div></div>
 <p class="help" id="vomsg" aria-live="polite"></p>
 <audio id="voaud" controls style="display:none;width:100%"></audio>
+<div class="row"><select id="vostep" aria-label="الخطوة" style="width:auto"></select><button type="button" class="alt" id="vostepbtn">إعادة تسجيل الخطوة المختارة</button></div>
+<div class="help">متغيّريش السرعة أو وقت التفكير بعد التسجيل، عشان الصوت يفضل مظبوط مع الدرس.</div>
 <div class="row"><button type="button" class="alt" id="copyscript">نسخ نص الشرح</button><button type="button" class="alt" id="copyeng">نسخ الجمل الإنجليزي</button></div>
 <textarea id="scriptout" readonly style="display:none;min-height:120px;direction:rtl;text-align:right;font-family:inherit" aria-label="النص"></textarea>
 </div>
@@ -153,13 +157,17 @@ details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-
 
 <details open><summary>١) تصدير الفيديو</summary>
 <div class="row"><select id="mode" aria-label="نوع التصدير" style="width:auto"><option value="all" selected>فيديو واحد للدرس كله</option><option value="each">فيديو منفصل لكل خطوة</option></select>
-<select id="ratio" aria-label="شكل الفيديو" style="width:auto"><option value="v" selected>طولي 9:16 (تيك توك)</option><option value="h">عرضي 16:9 (يوتيوب)</option></select></div>
+<select id="ratio" aria-label="شكل الفيديو" style="width:auto"><option value="v" selected>طولي 9:16 (تيك توك)</option><option value="h">عرضي 16:9 (يوتيوب)</option></select>
+<select id="vq" aria-label="جودة الفيديو" style="width:auto"><option value="std" selected>جودة عادية 720</option><option value="hd">جودة عالية 1080</option><option value="small">حجم صغير (واتساب)</option></select></div>
+<div class="row"><button type="button" class="alt" id="chk">فحص قبل التصدير</button></div>
+<div id="chkout" class="help" style="display:none"></div>
 <div class="row"><button type="button" id="xgo">اعمل الفيديو</button></div>
 <p class="help" id="xmsg" aria-live="polite"></p>
 <video id="pv" controls playsinline style="display:none;width:100%;max-height:420px;margin-top:8px;border-radius:12px;background:#000"></video>
 <div id="vlist"></div>
 <div class="row"><button type="button" id="xsave" style="display:none">حفظ الفيديو</button></div>
 <div class="row"><button type="button" class="alt" id="cover">حفظ صورة غلاف</button><button type="button" class="alt" id="chap">نسخ فصول يوتيوب</button><button type="button" class="alt" id="wsheet">ورقة عمل للطباعة</button></div>
+<div class="row"><button type="button" class="alt" id="wsearch">لعبة بحث عن الكلمات</button><button type="button" class="alt" id="wmatch">ورقة توصيل</button><button type="button" class="alt" id="wmcq">ورقة أسئلة الاختيار</button></div>
 <div class="row"><button type="button" class="alt" id="tags">اقتراح عنوان وهاشتاجات</button></div>
 <textarea id="tagout" style="display:none;min-height:150px;direction:rtl;text-align:right;font-family:inherit" aria-label="العنوان والهاشتاجات"></textarea>
 <div class="row"><button type="button" class="alt" id="tagcopy" style="display:none">نسخ</button></div>
@@ -724,7 +732,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 function startRec(stream,types){
 for(var i=0;i<types.length;i++){var t=types[i];
 if(t&&!MediaRecorder.isTypeSupported(t))continue;
-try{var chunks=[],r=new MediaRecorder(stream,t?{mimeType:t}:{});r.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};r.start(500);return {r:r,t:t,chunks:chunks}}catch(e){}}
+try{var chunks=[],r=new MediaRecorder(stream,Object.assign(t?{mimeType:t}:{},{videoBitsPerSecond:VBPS}));r.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};r.start(500);return {r:r,t:t,chunks:chunks}}catch(e){}}
 return null}
 async function recOne(list,gap,W,H,useAudio,label){
 var tl=timeline(gap,list),c=document.createElement('canvas');c.width=W;c.height=H;
@@ -763,6 +771,11 @@ recBusy=false;$('xgo').disabled=false}
 
 
 
+
+
+
+
+
 // ===== v5: paged board (page fills, then turns), centered clear titles, pen + sparkle animation
 var ansStyle='hl',dimOn=true,confOn=true,capTopLast=0,THINK=2500,autoHL=true,autoIPA=true,imgVer=0;
 var FONTS_BODY={hand:"Caveat, 'Comic Sans MS', cursive",clear:"Cairo, Arial, sans-serif"},bodyFont='hand',FLIP=800,_lay=null,_layKey='';
@@ -781,6 +794,7 @@ var lines=s.l.map(function(l0){var l=(autoHL&&/^(b|r|g|k)$/.test(l0[1]))?[autoMa
 if(l[1]==='mcq')return mcqLayout(l,G,x,mw);
 if(l[1]==='img')return imgLayout(l,G,x,mw);
 if(l[1]==='rule')return ruleLayout(l,G,x,mw);
+if(l[1]==='wait')return {k:'wait',wait:true,fs:G.fs,font:'',lh:0,wr:[''],w:0,h:0};
 if(l[1]==='card')return cardLayout(l,G,x,mw);
 if(l[1]==='arrow')return arrowLayout(l,G,x,mw);
 var isA=l[1]==='ar'||l[1]==='tr',hbR=/\[\[.*?\]\]/.test(l[0]),rich=!isA&&!hbR&&/\*\*.+?\*\*/.test(l[0]),ar=isA||(!hbR&&!rich&&/[\u0600-\u06FF]/.test(l[0])&&!/[A-Za-z]/.test(l[0])),hb=!isA&&hbR,seg=hb||rich,fs=isA?Math.round(G.fs*0.62):G.fs;
@@ -815,6 +829,7 @@ function pen(x,px,py,s,col){x.save();x.translate(px,py);x.rotate(-0.75);x.fillSt
 function sparkle(x,cx,cy,r,since,col){var f=Math.min(1,since/700);if(f>=1)return;x.save();x.globalAlpha=1-f;x.fillStyle=col;for(var k=0;k<10;k++){var a=k*0.628+0.3,d=r*(0.4+f*1.4);x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,Math.max(1.5,r*0.09*(1-f)),0,6.283);x.fill()}x.restore()}
 function drawLine(x,G,Ln,p,rev,since,T,active){
 if(p<=0)return;
+if(Ln.wait)return;
 if(Ln.mcq){drawMcq(x,G,Ln,p,rev,since,T,active);return}
 if(Ln.card){drawCardRow(x,G,Ln,p,rev,since,T);return}
 if(Ln.imgrow){drawImgRow(x,G,Ln,p,T);return}
@@ -993,7 +1008,7 @@ var si=lst.indexOf(e.s);if(si<0)return;var pg=L.steps[si].page;
 if(prevPage!==null&&pg!==prevPage)ev.push({t:e.start,ty:'flip'});
 prevPage=pg;
 var g=e.gap||gapD,n=e.s.l.length,atF=function(j){return e.at?e.at[j]:600+j*g};
-for(var j=0;j<n;j++)ev.push({t:e.start+atF(j),ty:'write'});
+for(var j=0;j<n;j++)if(e.s.l[j][1]!=='wait')ev.push({t:e.start+atF(j),ty:'write'});
 if(hasBlank(e.s)){var rv=(e.at?(e.at[n-1]||0)+900:600+n*g)+THINK;
 [0,THINK/3,THINK*2/3].forEach(function(d){ev.push({t:e.start+rv-THINK+d,ty:'tick'})});ev.push({t:e.start+rv,ty:'ding'})}});
 return ev}
@@ -1025,7 +1040,7 @@ var R=startRec(stream,['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm
 if(!R){if(mic)mic.getTracks().forEach(function(t){t.stop()});throw new Error('مقدرتش أبدأ التسجيل')}
 var ext=/mp4/.test(R.t)?'mp4':'webm';
 return new Promise(function(resolve){
-R.r.onstop=function(){if(mic)mic.getTracks().forEach(function(t){t.stop()});if(actx){try{actx.close()}catch(e){}}resolve({blob:new Blob(R.chunks,{type:R.t||'video/webm'}),ext:ext})};
+R.r.onstop=async function(){if(mic)mic.getTracks().forEach(function(t){t.stop()});if(actx){try{actx.close()}catch(e){}}var bl=new Blob(R.chunks,{type:R.t||'video/webm'});bl=await fixRecording(bl,tl.total);resolve({blob:bl,ext:ext})};
 var t0=performance.now();
 if(actx){try{var base=actx.currentTime+0.05,vol=($('sfxv')?+$('sfxv').value:45)/100;if(ns)ns.start(base+off);if(ms)ms.start(base);if(sfxBus)plan.forEach(function(ev){sfxPlay(actx,sfxBus,ev,base+ev.t/1000,vol)})}catch(e){}}
 (function loop(){var t=performance.now()-t0;drawFrame(c,W,H,tl,Math.min(t,tl.total-1),gap);
@@ -1182,7 +1197,7 @@ $('wsheet').onclick=async function(){
 var wm=($('wmtxt').value||'').trim(),nm=esc($('name').value||'Worksheet'),body='',key='';
 steps.forEach(function(s,si){
 body+='<h2>'+esc(s.t)+'</h2>';key+='<h3>'+esc(s.t)+'</h3>';var ans=[];
-s.l.forEach(function(l){var t=l[0].replace(/\*\*/g,'');
+s.l.forEach(function(l){var t=l[0].replace(/\*\*/g,'');if(l[1]==='wait')return;
 if(l[1]==='mcq'){var p=t.split('|').map(function(z){return z.trim()}),a=(p.pop()||'1').toLowerCase(),q=p.shift()||'',ai=/^[1-4]$/.test(a)?(+a-1):Math.max(0,'abcd'.indexOf(a));
 body+='<div class="q">'+esc(q)+'</div>';p.forEach(function(o,k){body+='<div class="o">'+'abcd'.charAt(k)+') '+esc(o)+'</div>'});ans.push('abcd'.charAt(ai)+') '+esc(p[ai]||''))}
 else if(l[1]==='card'){var c=t.split('|');body+='<div class="q">'+esc((c[0]||'').trim())+' = ................</div>';ans.push(esc((c[0]||'').trim())+' = '+esc((c[1]||'').trim()))}
@@ -1318,7 +1333,7 @@ var ln=raw.trim();if(!ln)return;
 if(ln==='---'){push();return}
 if(!cur)cur={t:'',n:'',l:[]};
 if(ln.charAt(0)==='#'){if(cur.t||cur.l.length){push();cur={t:'',n:'',l:[]}}cur.t=ln.replace(/^#+\s*/,'');return}
-var m=ln.match(/^(شرح|mcq|card|arrow|img|rule|tr|b|r|g|k|ar)\s*[:：]\s*(.*)$/i);
+var m=ln.match(/^(شرح|mcq|card|arrow|img|rule|tr|wait|b|r|g|k|ar)\s*[:：]\s*(.*)$/i);
 if(m){var k=m[1].toLowerCase();if(m[1]==='شرح')cur.n+=(cur.n?' ':'')+m[2];else cur.l.push([m[2],k])}
 else cur.l.push([ln,'k'])});
 push();
@@ -1422,7 +1437,7 @@ var e=pv.tl.arr[i];if(!e||e.kind)return;
 var s=e.s,lt=pv.t-e.start,g=e.gap||+$('speed').value,n=s.l.length,revT=(e.at?(e.at[n-1]||0)+900:600+n*g)+THINK;
 s.l.forEach(function(l,j){
 var at=e.at?e.at[j]:600+j*g,key=i+':'+j,k=l[1],blank=/\[\[/.test(l[0]);
-if(k==='ar'||k==='tr'||k==='img'||k==='rule')return;
+if(k==='ar'||k==='tr'||k==='img'||k==='rule'||k==='wait')return;
 if(lt>=at&&!spoken[key]&&!blank){spoken[key]=1;
 if(k==='card'||k==='mcq')playWord(k==='card'?clipName(l):'',l[0].split('|')[0]);
 else if(k==='arrow')playWord(clipName(l),plain((l[0].split('|')[1]||''),true));
@@ -1505,6 +1520,7 @@ cRec.ondataavailable=function(e){if(e.data&&e.data.size)cChunks.push(e.data)};
 cRec.onstop=async function(){cStream.getTracks().forEach(function(t){t.stop()});btn.textContent='تسجيل';var d=await blobToData(new Blob(cChunks,{type:cRec.mimeType||mt||'audio/webm'}));if(d){CLIPS[nm]=d;delete CLIPBUF[nm];saveClips();renderClips();$('clipmsg').textContent='اتحفظ نطق '+nm+'.'}};
 cRec.start();btn.textContent='إيقاف التسجيل';$('clipmsg').textContent='قولي الكلمة، وبعدين اضغطي إيقاف.'};
 renderImgs();renderClips();loadImgs();
+window.__addImg=addImg;window.__renderImgs=renderImgs;
 })();
 
 // share a lesson as a file
@@ -1526,6 +1542,312 @@ say('اتفتح الدرس'+(ni||nc?' (وضفنا '+ni+' صورة و'+nc+' صو�
 // summary (rule) steps appended to the English templates
 var SUMS={comp:['Short adjective + er + than.','Long adjective: more / less + adjective + than.','الصفة القصيرة: er + than، والطويلة: more أو less.'],pres:['He / She / It + verb + s.','في السؤال: Do / Does + الفعل بدون s.','مع he وshe وit بنزوّد s في الفعل.'],past:['Regular verbs + ed.','Irregular verbs change: go - went, eat - ate.','الأفعال المنتظمة بنزوّد ed، وغير المنتظمة بنحفظها.'],tobe:['I am - He / She / It is - You / We / They are.','نفس الفعل بيتغيّر حسب الفاعل.','am مع I، وis مع المفرد، وare مع الجمع.'],plur:['Add s or es. Some plurals are irregular.','أغلب الكلمات s، وبعضها es، وبعضها بيتغيّر.','man - men, child - children.'],art:['an before a, e, i, o, u. a before other letters.','some في الإيجاب، وany في النفي والسؤال.','a / an للمفرد بس.'],punct:['Capital letter at the start.','Full stop or question mark at the end.','بداية الجملة حرف كبير، ونهايتها نقطة أو علامة استفهام.']};
 Object.keys(SUMS).forEach(function(k){var s=SUMS[k];TPL[k].text+='\n---\n# Summary\nشرح: '+s[2]+'\nrule: '+s[0]+(s[1]?'\nrule: '+s[1]:'')});
+
+
+// ===== v10: wait lines, step re-record, pre-export check, extra worksheets, quality, share, camera, autosave, topic writer
+var VBPS=3500000;
+function startRec(stream,types){
+for(var i=0;i<types.length;i++){var t=types[i];
+if(t&&!MediaRecorder.isTypeSupported(t))continue;
+try{var chunks=[],r=new MediaRecorder(stream,Object.assign(t?{mimeType:t}:{},{videoBitsPerSecond:VBPS}));r.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};r.start(500);return {r:r,t:t,chunks:chunks}}catch(e){}}
+return null}
+
+function applyWaits(r,gap){
+var add=0;
+r.arr.forEach(function(e){
+e.start+=add;if(e.kind||e.at)return;
+var s=e.s,w=0,at=[],g=e.gap||gap,any=false,slot=0,nw=0;
+s.l.forEach(function(l){if(l[1]==='wait'){w+=Math.max(0,parseFloat(l[0])||0)*1000;any=true;nw++;at.push(600+slot*g+w)}else{at.push(600+slot*g+w);slot++}});
+if(any){e.at=at;var dd=w-nw*g;e.dur+=dd;add+=dd}});
+r.total+=add}
+var _tl9=timeline;
+timeline=function(gap,list,noIntro){var r=_tl9(gap,list,noIntro);applyWaits(r,gap);return r};
+
+// video quality
+function vsize(){var base={hd:1080,std:720,small:540}[$('vq').value]||720,v=$('ratio').value==='v',o=Math.round(base*16/9/2)*2;return v?[base,o]:[o,base]}
+$('vq').onchange=function(){VBPS={hd:7000000,std:3500000,small:1200000}[this.value]||3500000};
+exportVideo=async function(){
+if(recBusy)return;
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){xmsg('المتصفح ده مش بيدعم تسجيل الفيديو. جرّبي كروم.');return}
+var sz=vsize(),W=sz[0],H=sz[1],gap=+$('speed').value;
+xmsg('بيجهّز التسجيل...');
+try{await Promise.all([document.fonts.load('700 40px Caveat'),document.fonts.load('800 30px Cairo')])}catch(e){}
+recBusy=true;$('xgo').disabled=true;$('vlist').innerHTML='';
+try{
+var per=$('mode').value==='each';
+var jobs=per?steps.map(function(s,k){return {list:[s],name:'خطوة '+(k+1)+': '+s.t}}):[{list:steps,name:'الدرس كله'}];
+for(var k=0;k<jobs.length;k++){var r=await recOne(jobs[k].list,gap,W,H,!per,jobs[k].name+' ('+(k+1)+'/'+jobs.length+')');addVideoRow(jobs[k].name,r,k)}
+xmsg('خلصت. اضغطي حفظ أو مشاركة على كل فيديو.')
+}catch(e){xmsg('حصل خطأ في التسجيل: '+(e&&e.name||'')+' '+(e&&e.message||''))}
+recBusy=false;$('xgo').disabled=false};
+$('xgo').onclick=function(){exportVideo()};
+$('cover').onclick=async function(){
+var sz=vsize(),W=sz[0],H=sz[1],c=document.createElement('canvas');c.width=W;c.height=H;
+try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('700 40px Caveat')])}catch(e){}
+drawFrame(c,W,H,{arr:[{kind:'intro',start:0,dur:99999}],total:99999,list:steps},1200,+$('speed').value);
+c.toBlob(async function(b){if(!b){xmsg('مقدرتش أعمل الصورة.');return}var ok=await saveBlob(b,'cover.png');xmsg(ok?'اتحفظت صورة الغلاف.':'اتلغى الحفظ.')},'image/png')};
+$('bexp').onclick=async function(){
+var sel=lib.filter(function(L){return selSet[L.name]});
+if(!sel.length){$('bkmsg').textContent='علّمي على درس أو أكتر الأول.';return}
+if(recBusy)return;
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){$('bkmsg').textContent='المتصفح ده مش بيدعم تسجيل الفيديو. جرّبي كروم.';return}
+var sz=vsize(),W=sz[0],H=sz[1],gap=+$('speed').value,oldSteps=steps,oldName=$('name').value;
+try{await Promise.all([document.fonts.load('700 40px Caveat'),document.fonts.load('800 30px Cairo')])}catch(e){}
+recBusy=true;batchOn=true;$('bvlist').innerHTML='';
+try{for(var k=0;k<sel.length;k++){var L=sel[k],st=parse(L.text);if(!st.length)continue;steps=st;$('name').value=L.name;
+var r=await recOne(st,gap,W,H,false,L.name+' ('+(k+1)+'/'+sel.length+')');addRowTo($('bvlist'),L.name,r,k)}
+$('bkmsg').textContent='خلصت. اضغطي حفظ أو مشاركة على كل فيديو.'}
+catch(e){$('bkmsg').textContent='حصل خطأ: '+(e&&e.name||'')+' '+(e&&e.message||'')}
+steps=oldSteps;$('name').value=oldName;recBusy=false;batchOn=false};
+
+// share button on exported videos
+async function shareBlob(blob,fn,title){
+try{var f=new File([blob],fn,{type:blob.type||'video/mp4'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:title});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+return false}
+function videoRow(box,name,r,k,msgEl){
+var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap';
+var sp=document.createElement('span');sp.textContent=name;sp.style.cssText='flex:1;min-width:120px;overflow-wrap:anywhere';
+var url=URL.createObjectURL(r.blob),v=document.createElement('video');v.controls=true;v.playsInline=true;v.style.cssText='display:none;width:100%;max-height:360px;border-radius:12px;background:#000';
+var fn=(name.replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'')||('lesson-'+(k+1)))+'.'+r.ext;
+var pv2=document.createElement('button');pv2.type='button';pv2.className='alt';pv2.textContent='معاينة';pv2.onclick=function(){v.src=url;v.style.display='block'};
+var sv=document.createElement('button');sv.type='button';sv.textContent='حفظ';
+sv.onclick=async function(){var ok=await saveBlob(r.blob,fn);msgEl.textContent=ok?'اتحفظ '+fn:'اتلغى الحفظ.'};
+var sh=document.createElement('button');sh.type='button';sh.className='alt';sh.textContent='مشاركة';
+sh.onclick=async function(){var ok=await shareBlob(r.blob,fn,name);if(!ok)msgEl.textContent='المشاركة المباشرة مش متاحة هنا. استخدمي حفظ.'};
+row.appendChild(sp);row.appendChild(pv2);row.appendChild(sv);row.appendChild(sh);box.appendChild(row);box.appendChild(v)}
+addVideoRow=function(name,r,k){videoRow($('vlist'),name,r,k,$('xmsg'))};
+addRowTo=function(box,name,r,k){videoRow(box,name,r,k,$('bkmsg'))};
+
+// pre-export check
+function checkLesson(){
+var out=[];if(!steps.length)return ['الدرس فاضي.'];
+var W=720,H=1280,L=getLayout(W,H,steps),G=geo(W,H);
+steps.forEach(function(s,k){var S=L.steps[k],last=S.lines[S.lines.length-1],n=k+1;
+if(!s.t)out.push('الخطوة '+n+' من غير عنوان.');
+if(last&&last.y+last.h>G.bottom+G.fs*0.3)out.push('الخطوة '+n+' طويلة على الصفحة، قسّميها لخطوتين.');
+if(!s.n)out.push('الخطوة '+n+' من غير شرح (الشريط الأصفر فاضي).');
+s.l.forEach(function(l){
+if(l[1]==='card'){var p=l[0].split('|');if(!(p[1]||'').trim())out.push('كارت "'+(p[0]||'').trim()+'" من غير معنى.')}
+if(l[1]==='img')l[0].split('|').forEach(function(z){z=z.trim();if(z&&!imgOf(z))out.push('الصورة "'+z+'" مش موجودة في مكتبة الصور.')});
+if(l[1]==='mcq'&&l[0].split('|').length<4)out.push('سؤال اختيار ناقص في الخطوة '+n+'.');
+if(/\[\[\s*\]\]/.test(l[0]))out.push('فراغ [[ ]] من غير إجابة في الخطوة '+n+'.')})});
+var tl=timeline(+$('speed').value,steps,true);
+if(audioBuf){var d=audioBuf.duration*1000;if(d<tl.total*0.7)out.push('صوت الشرح ('+Math.round(d/1000)+' ث) أقصر بكتير من الدرس ('+Math.round(tl.total/1000)+' ث).');if(d>tl.total+3000)out.push('صوت الشرح أطول من الدرس، والفيديو هيطول معاه.')}
+else if(!$('mic').checked)out.push('مفيش صوت شرح: سجّلي صوتك أو ارفعي ملف، وإلا الفيديو هيطلع من غير شرح.');
+if(tl.total>180000)out.push('الدرس طويل ('+Math.round(tl.total/1000)+' ثانية). تيك توك وريلز الأفضل أقل من دقيقتين.');
+return out}
+$('chk').onclick=function(){var o=checkLesson(),b=$('chkout');b.style.display='block';b.innerHTML='';
+if(!o.length){b.textContent='كله تمام ✔ مفيش مشاكل.';return}
+o.forEach(function(t){var d=document.createElement('div');d.textContent='• '+t;b.appendChild(d)})};
+
+// extra worksheets: word search, matching, multiple choice sheet
+var SHEET_CSS='body{font-family:Arial,Tahoma,sans-serif;max-width:800px;margin:20px auto;padding:0 16px;color:#111;font-size:18px;line-height:1.7}h1{color:#1d4ed8;text-align:center}h2{color:#c00000;border-bottom:2px solid #c00000;padding-bottom:4px}table.g{border-collapse:collapse;margin:14px auto;direction:ltr}table.g td{width:34px;height:34px;text-align:center;font:700 20px monospace;border:1px solid #bbb}.hit{background:#fde68a}.words{direction:ltr;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;font-weight:700}.m{display:flex;justify-content:space-between;gap:20px;direction:ltr;margin:6px 0}.m div{flex:1}.wm{text-align:center;color:#999;font-size:14px}.pb{page-break-before:always}@media print{.noprint{display:none}}';
+function sheetHtml(title,body,key){var wm=($('wmtxt').value||'').trim();return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+SHEET_CSS+'</style></head><body><p class="noprint wm">اطبعي الصفحة (Print) أو احفظيها PDF من المتصفح</p><h1>'+esc(title)+'</h1><p>الاسم: ........................ الفصل: ............</p>'+body+(wm?'<p class="wm">'+esc(wm)+'</p>':'')+'<div class="pb"><h1>الإجابات</h1>'+key+'</div></body></html>'}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cardPairs(){var o=[];steps.forEach(function(s){s.l.forEach(function(l){if(l[1]==='card'){var p=l[0].split('|'),e=(p[0]||'').trim(),a=(p[1]||'').trim();if(e&&a)o.push([e,a])}})});return o}
+function shuffle(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+$('wsearch').onclick=async function(){
+var ws=[];cardPairs().forEach(function(p){var w=p[0].toUpperCase().replace(/[^A-Z]/g,'');if(w.length>=3&&w.length<=12&&ws.indexOf(w)<0)ws.push(w)});
+steps.forEach(function(s){s.l.forEach(function(l){if(l[1]==='img')l[0].split('|').forEach(function(z){var w=z.trim().toUpperCase().replace(/[^A-Z]/g,'');if(w.length>=3&&w.length<=12&&ws.indexOf(w)<0)ws.push(w)})})});
+ws=ws.slice(0,10);
+if(ws.length<3){xmsg('محتاجة 3 كلمات على الأقل في الكروت (card:) أو الصور (img:).');return}
+var N=Math.max(10,Math.max.apply(null,ws.map(function(w){return w.length}))+1),r=rng(7),g=[],hit=[];
+for(var i=0;i<N;i++){g.push(new Array(N).fill('')); hit.push(new Array(N).fill(0))}
+var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+ws.slice().sort(function(a,b){return b.length-a.length}).forEach(function(w){
+for(var t=0;t<300;t++){var d=dirs[Math.floor(r()*dirs.length)],x0=Math.floor(r()*N),y0=Math.floor(r()*N),x1=x0+d[0]*(w.length-1),y1=y0+d[1]*(w.length-1);
+if(x1<0||x1>=N||y1<0||y1>=N)continue;var ok=true;for(var k=0;k<w.length;k++){var c=g[y0+d[1]*k][x0+d[0]*k];if(c&&c!==w[k]){ok=false;break}}
+if(!ok)continue;for(var k2=0;k2<w.length;k2++){g[y0+d[1]*k2][x0+d[0]*k2]=w[k2];hit[y0+d[1]*k2][x0+d[0]*k2]=1}break}});
+var L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function tbl(show){var h='<table class="g">';for(var y=0;y<N;y++){h+='<tr>';for(var x=0;x<N;x++){var c=g[y][x]||L[Math.floor(r()*26)];g[y][x]=c;h+='<td'+(show&&hit[y][x]?' class="hit"':'')+'>'+c+'</td>'}h+='</tr>'}return h+'</table>'}
+var body='<h2>Word Search</h2>'+tbl(false)+'<div class="words">'+ws.map(esc).join(' ')+'</div>';
+var key=tbl(true);
+var ok=await saveBlob(new Blob([sheetHtml($('name').value||'Word Search',body,key)],{type:'text/html'}),'wordsearch.html');xmsg(ok?'اتحفظت لعبة البحث عن الكلمات.':'اتلغى الحفظ.')};
+$('wmatch').onclick=async function(){
+var pairs=cardPairs().slice(0,10);if(pairs.length<3){xmsg('محتاجة 3 كروت على الأقل (card: word | معنى).');return}
+var r=rng(11),right=shuffle(pairs.map(function(p,k){return {a:p[1],k:k}}),r),body='<h2>Match</h2>',key='<ol>';
+var letters='ABCDEFGHIJ';
+pairs.forEach(function(p,k){body+='<div class="m"><div>'+(k+1)+') '+esc(p[0])+'</div><div dir="rtl" style="text-align:right">'+letters[k]+') '+esc(right[k].a)+'</div></div>'});
+pairs.forEach(function(p,k){var pos=right.findIndex(function(z){return z.k===k});key+='<li>'+esc(p[0])+' = '+letters[pos]+') '+esc(p[1])+'</li>'});key+='</ol>';
+var ok=await saveBlob(new Blob([sheetHtml($('name').value||'Matching',body+'<p>وصّلي كل كلمة بمعناها: اكتبي حرف المعنى قدام رقم الكلمة.</p>',key)],{type:'text/html'}),'matching.html');xmsg(ok?'اتحفظت ورقة التوصيل.':'اتلغى الحفظ.')};
+$('wmcq').onclick=async function(){
+var qs=[];steps.forEach(function(s){s.l.forEach(function(l){if(l[1]==='mcq'){var p=l[0].split('|').map(function(z){return z.trim()}),a=(p.pop()||'1').toLowerCase(),q=p.shift()||'',ai=/^[1-4]$/.test(a)?(+a-1):Math.max(0,'abcd'.indexOf(a));qs.push({q:q,o:p,a:ai})}})});
+if(!qs.length){xmsg('مفيش أسئلة mcq في الدرس.');return}
+var body='<h2>Choose the correct answer</h2>',key='<ol>';
+qs.forEach(function(q,k){body+='<div style="direction:ltr;text-align:left;margin:12px 0"><b>'+(k+1)+') '+esc(q.q)+'</b><br>'+q.o.map(function(o,i){return '<span style="margin-right:24px">○ '+'abcd'[i]+') '+esc(o)+'</span>'}).join('')+'</div>';key+='<li>'+'abcd'[q.a]+') '+esc(q.o[q.a]||'')+'</li>'});key+='</ol>';
+var ok=await saveBlob(new Blob([sheetHtml($('name').value||'Quiz',body,key)],{type:'text/html'}),'mcq-sheet.html');xmsg(ok?'اتحفظت ورقة الأسئلة.':'اتلغى الحفظ.')};
+
+// re-record one step and splice it into the narration
+function bufToWav(buf){var n=buf.length,sr=buf.sampleRate,d=buf.getChannelData(0),ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
+function s(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}
+s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
+for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true)}
+return new Blob([ab],{type:'audio/wav'})}
+function chan0(b){var n=b.length,o=new Float32Array(n),c=b.numberOfChannels;for(var ch=0;ch<c;ch++){var d=b.getChannelData(ch);for(var i=0;i<n;i++)o[i]+=d[i]/c}return o}
+function spliceStep(rec,k){
+var tl=timeline(+$('speed').value,steps,true),e=tl.arr[k],ac=new (window.AudioContext||window.webkitAudioContext)(),sr=audioBuf?audioBuf.sampleRate:rec.sampleRate;
+var total=Math.max(Math.ceil(tl.total/1000*sr),audioBuf?audioBuf.length:0),out=ac.createBuffer(1,total,sr),od=out.getChannelData(0);
+if(audioBuf)od.set(chan0(audioBuf).subarray(0,Math.min(audioBuf.length,total)));
+var st=Math.round(e.start/1000*sr),len=Math.round(e.dur/1000*sr);
+for(var i=st;i<Math.min(total,st+len);i++)od[i]=0;
+var rd=chan0(rec),ratio=rec.sampleRate/sr;
+for(var j=0;j<len&&st+j<total;j++){var p=j*ratio,i0=Math.floor(p);if(i0>=rd.length)break;var f=p-i0,a=rd[i0],b=i0+1<rd.length?rd[i0+1]:a;od[st+j]=a+(b-a)*f}
+try{ac.close()}catch(e){}
+audioBuf=out;syncMarks=null;lineMarks=null}
+function refreshStepSel(){var s=$('vostep');s.innerHTML='';steps.forEach(function(st,k){var o=document.createElement('option');o.value=k;o.textContent=(k+1)+': '+(st.t||'خطوة');s.appendChild(o)})}
+$('go').addEventListener('click',refreshStepSel);
+$('vostepbtn').onclick=async function(){
+var k=+$('vostep').value;if(voBusy||!steps[k])return;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){vomsg('المتصفح ده مش بيدعم تسجيل الصوت.');return}
+voBusy=true;vomsg('بيطلب الميكروفون... اضغطي سماح');
+try{voStream=await gum()}catch(e){voBusy=false;vomsg('الميكروفون مش متاح ('+(e&&e.name||'خطأ')+').');return}
+meter(voStream,$('vometer'));
+for(var n=3;n>=1;n--){vomsg('استعدي للخطوة '+(k+1)+'... '+n);await sleep(1000)}
+var spk=$('speak'),cls=$('classmode'),ws=spk.checked,wc=cls.checked;spk.checked=false;cls.checked=false;
+var mt=['audio/webm;codecs=opus','audio/mp4','audio/webm',''].filter(function(t){return !t||MediaRecorder.isTypeSupported(t)})[0]||'';
+try{voRec=new MediaRecorder(voStream,mt?{mimeType:mt}:{})}catch(e){voCleanup();voBusy=false;vomsg('مقدرتش أبدأ التسجيل.');return}
+voChunks=[];
+voRec.ondataavailable=function(e){if(e.data&&e.data.size)voChunks.push(e.data)};
+voRec.onstop=async function(){
+spk.checked=ws;cls.checked=wc;voCleanup();
+try{var rec=await decodeFile(new Blob(voChunks,{type:voRec.mimeType||mt||'audio/webm'}));spliceStep(rec,k);
+var au=$('voaud');au.src=URL.createObjectURL(bufToWav(audioBuf));au.style.display='block';
+vomsg('اتبدّلت الخطوة '+(k+1)+' في التسجيل. اسمعي الشرح كله من المشغّل.');$('amsg').textContent='صوت الشرح: تسجيلك ('+Math.round(audioBuf.duration)+' ثانية).'}
+catch(e){vomsg('مقدرتش أقرا التسجيل. جرّبي تاني.')}
+voBusy=false};
+var tl2=timeline(+$('speed').value,steps,true),ent=tl2.arr[k];
+voRec.onstart=function(){auto=false;$('auto').textContent='تشغيل تلقائي';show(k);vomsg('بيسجّل الخطوة '+(k+1)+'... اشرحي دلوقتي.');setTimeout(voStop,ent.dur+400)};
+voRec.start()};
+
+// camera for the image library
+(function(){
+var row=$('imgfile').parentNode;
+var lab=document.createElement('label');lab.setAttribute('for','imgcam');lab.className='btn-l';lab.style.cssText='background:transparent;color:var(--ink);border:2px solid var(--line)';lab.textContent='تصوير بالكاميرا';
+var inp=document.createElement('input');inp.type='file';inp.id='imgcam';inp.accept='image/*';inp.setAttribute('capture','environment');inp.style.cssText='position:absolute;opacity:0;width:1px;height:1px;pointer-events:none';
+row.appendChild(lab);row.appendChild(inp);
+inp.onchange=async function(){var f=inp.files&&inp.files[0];if(!f)return;var nm=($('imgname').value.trim().toLowerCase())||('photo-'+(Date.now()%100000));
+if(await window.__addImg(f,nm)){saveImgs();loadImgs();imgVer++;window.__renderImgs();$('imgmsg').textContent='اتضافت صورة '+nm+'.';$('imgname').value='';pvDraw()}
+inp.value=''}})();
+
+// autosave draft
+var DRAFT='lesson-maker-draft';
+function saveDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({src:$('src').value,name:$('name').value,theme:themeKey,font:bodyFont}))}catch(e){}}
+$('src').addEventListener('input',saveDraft);$('name').addEventListener('input',saveDraft);setInterval(saveDraft,3000);
+(function(){try{var d=JSON.parse(localStorage.getItem(DRAFT)||'null');
+if(d&&typeof d.src==='string'&&d.src.length>20){$('src').value=d.src;$('name').value=d.name||'';
+if(d.theme&&TH[d.theme]){$('theme').value=d.theme;setTheme(d.theme)}
+if(d.font&&FONTS_BODY[d.font]){$('bfont').value=d.font;bodyFont=d.font}
+say('اتسترجعت آخر مسودة اشتغلتي عليها.')}}catch(e){}})();
+
+// write a lesson from a topic (inside claude.ai only)
+var TOPIC_PROMPT=function(t){return 'اكتب درس إنجليزي لمدرّس مصري، مستوى الصف الرابع الابتدائي، عن: '+t+'\nارجع نص الدرس بس بالشكل ده بالظبط، بدون شرح خارجي ولا علامات كود:\n# عنوان الخطوة\nشرح: الكلام اللي هقوله بالمصري\nb: سطر بالإنجليزي (b أزرق، r أحمر، g أخضر، k أسود، ar عربي)\nكلمات بين ** ** تتظلل (مثل tall**er**)\ng: جملة فيها [[كلمة]] مخفية\narrow: كلمة | شكلها بعد التغيير\ncard: word | المعنى\nmcq: سؤال | اختيار1 | اختيار2 | اختيار3 | اختيار4 | رقم الصح\nrule: القاعدة في سطر\n---\n(الخطوة التالية بنفس الشكل)\nاعمل من 4 إلى 6 خطوات، في كل خطوة 2 إلى 5 سطور، فيها على الأقل سؤال فيه فراغ [[ ]] وسؤال mcq، وآخر خطوة اسمها Summary فيها rule:.'};
+$('topicgo').onclick=async function(){
+var t=$('topic').value.trim();if(!t){say('اكتبي موضوع الدرس الأول.');return}
+say('بيكتب الدرس...');
+try{var sm=window.claude&&await claude.use('sample');
+if(!sm){say('كتابة الدرس من موضوع مش متاحة هنا. بتشتغل في صفحة claude.ai، أو اطلبيها مني في الشات.');return}
+var r=await sm(TOPIC_PROMPT(t),{modelTier:'default',cache:false});
+var txt=(r.text||'').replace(/^```[a-z]*\n?/i,'').replace(/```\s*$/,'').trim();
+if(!txt){say('مطلعش درس. جرّبي موضوع تاني.');return}
+$('src').value=txt;$('name').value=t;saveDraft();say('اتكتب الدرس. راجعيه واضغطي شغّل.')}
+catch(e){say(e&&e.code==='not_granted'?'محتاجة تسمحي بالوصول لـ Claude.':'مقدرتش أكتب الدرس ('+(e&&e.code||'خطأ')+').')}};
+
+
+// ===== v11: make the recorded file a normal, fully seekable file (fixes "only the first second" in gallery/players)
+function u32(d,o){return d.getUint32(o)}
+function mk(type,parts){var len=8,i;for(i=0;i<parts.length;i++)len+=parts[i].length;var o=new Uint8Array(len),dv=new DataView(o.buffer);dv.setUint32(0,len);o[4]=type.charCodeAt(0);o[5]=type.charCodeAt(1);o[6]=type.charCodeAt(2);o[7]=type.charCodeAt(3);var p=8;for(i=0;i<parts.length;i++){o.set(parts[i],p);p+=parts[i].length}return o}
+function fbox(type,ver,flags,parts){var h=new Uint8Array(4);h[0]=ver;h[1]=(flags>>16)&255;h[2]=(flags>>8)&255;h[3]=flags&255;return mk(type,[h].concat(parts))}
+function be32(n){var a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,n>>>0);return a}
+function readBoxes(u8,start,end){var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),pos=start,out=[];
+while(pos+8<=end){var size=dv.getUint32(pos),type=String.fromCharCode(u8[pos+4],u8[pos+5],u8[pos+6],u8[pos+7]),hdr=8;
+if(size===1){size=Number(dv.getBigUint64(pos+8));hdr=16}else if(size===0)size=end-pos;
+if(size<hdr||pos+size>end)break;
+out.push({type:type,start:pos,size:size,hdr:hdr,body:pos+hdr,end:pos+size});pos+=size}
+return out}
+function defragMp4(u8){
+var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),top=readBoxes(u8,0,u8.length);
+var ftyp=top.filter(function(b){return b.type==='ftyp'})[0],moov=top.filter(function(b){return b.type==='moov'})[0];
+if(!moov||!top.some(function(b){return b.type==='moof'}))return null;
+var kids=function(b){return readBoxes(u8,b.body,b.end)},find=function(list,t){return list.filter(function(b){return b.type===t})[0]};
+var mvhd=find(kids(moov),'mvhd'),mvex=find(kids(moov),'mvex'),trexes={};
+if(mvex)kids(mvex).forEach(function(b){if(b.type==='trex'){var id=dv.getUint32(b.body+4);trexes[id]={di:dv.getUint32(b.body+8),dur:dv.getUint32(b.body+12),size:dv.getUint32(b.body+16),flags:dv.getUint32(b.body+20)}}});
+var tracks={},order=[];
+kids(moov).forEach(function(b){if(b.type!=='trak')return;var k=kids(b),tkhd=find(k,'tkhd'),mdia=find(k,'mdia'),mk_=kids(mdia),mdhd=find(mk_,'mdhd'),hdlr=find(mk_,'hdlr'),minf=find(mk_,'minf'),mi=kids(minf),stbl=find(mi,'stbl'),stsd=find(kids(stbl),'stsd');
+var ver=u8[tkhd.body],id=dv.getUint32(tkhd.body+(ver?20:12)),mv=u8[mdhd.body],ts=dv.getUint32(mdhd.body+(mv?20:12));
+tracks[id]={id:id,tkhd:tkhd,mdhd:mdhd,hdlr:hdlr,minf:minf,mi:mi,stsd:stsd,ts:ts,samples:[],chunks:[],kind:String.fromCharCode(u8[hdlr.body+8],u8[hdlr.body+9],u8[hdlr.body+10],u8[hdlr.body+11])};order.push(id)});
+// map every original mdat payload to its position in the new mdat
+var mdats=[],newPos=0;
+top.forEach(function(b){if(b.type==='mdat'){mdats.push({s:b.body,e:b.end,n:newPos});newPos+=b.end-b.body}});
+function mapOff(o){for(var i=0;i<mdats.length;i++)if(o>=mdats[i].s&&o<mdats[i].e)return mdats[i].n+(o-mdats[i].s);return -1}
+top.forEach(function(moof){if(moof.type!=='moof')return;
+kids(moof).forEach(function(traf){if(traf.type!=='traf')return;
+var tk=kids(traf),tfhd=find(tk,'tfhd'),fl=(dv.getUint32(tfhd.body)&0xffffff),id=dv.getUint32(tfhd.body+4),p=tfhd.body+8,tr=tracks[id],tx=trexes[id]||{di:1,dur:0,size:0,flags:0};if(!tr)return;
+var base=moof.start,ddur=tx.dur,dsize=tx.size,dflags=tx.flags;
+if(fl&1){base=Number(dv.getBigUint64(p));p+=8}
+if(fl&2)p+=4;if(fl&8){ddur=dv.getUint32(p);p+=4}if(fl&0x10){dsize=dv.getUint32(p);p+=4}if(fl&0x20){dflags=dv.getUint32(p);p+=4}
+var prevEnd=base;
+tk.forEach(function(trun){if(trun.type!=='trun')return;
+var ver=u8[trun.body],f=dv.getUint32(trun.body)&0xffffff,n=dv.getUint32(trun.body+4),q=trun.body+8,off=prevEnd,firstFlags=null;
+if(f&1){off=base+dv.getInt32(q);q+=4}
+if(f&4){firstFlags=dv.getUint32(q);q+=4}
+var chunk={off:off,count:0};
+for(var i=0;i<n;i++){var dur=ddur,size=dsize,flags=dflags,cto=0;
+if(f&0x100){dur=dv.getUint32(q);q+=4}if(f&0x200){size=dv.getUint32(q);q+=4}if(f&0x400){flags=dv.getUint32(q);q+=4}else if(i===0&&firstFlags!==null)flags=firstFlags;
+if(f&0x800){cto=ver?dv.getInt32(q):dv.getUint32(q);q+=4}
+tr.samples.push({o:off,s:size,d:dur,sync:!(flags&0x10000),c:cto});off+=size;chunk.count++}
+prevEnd=off;chunk.first=chunk.off;tr.chunks.push(chunk)})})});
+// build tables
+var movTs=dv.getUint32(mvhd.body+(u8[mvhd.body]?20:12)),maxMs=0;
+function build(mdatBase){
+var traks=[];maxMs=0;
+order.forEach(function(id){var t=tracks[id],S=t.samples,i,dur=0;S.forEach(function(s){dur+=s.d});
+var stts=[],cur=null;S.forEach(function(s){if(cur&&cur.d===s.d)cur.n++;else{cur={d:s.d,n:1};stts.push(cur)}});
+var sttsB=[be32(stts.length)];stts.forEach(function(e){sttsB.push(be32(e.n),be32(e.d))});
+var hasC=S.some(function(s){return s.c!==0}),neg=S.some(function(s){return s.c<0}),cttsBox=null;
+if(hasC){var cs=[],cc=null;S.forEach(function(s){if(cc&&cc.c===s.c)cc.n++;else{cc={c:s.c,n:1};cs.push(cc)}});var cb=[be32(cs.length)];cs.forEach(function(e){cb.push(be32(e.n),be32(e.c))});cttsBox=fbox('ctts',neg?1:0,0,cb)}
+var stss=null;if(t.kind==='vide'&&S.some(function(s){return !s.sync})){var ss=[];S.forEach(function(s,k){if(s.sync)ss.push(k+1)});var sb=[be32(ss.length)];ss.forEach(function(k){sb.push(be32(k))});stss=fbox('stss',0,0,sb)}
+var szb=[be32(0),be32(S.length)];S.forEach(function(s){szb.push(be32(s.s))});
+var stsc=[],stco=[],sc=1,lastN=-1;t.chunks.forEach(function(c,ci){stco.push(be32(mdatBase+mapOff(c.off)));if(c.count!==lastN){stsc.push([ci+1,c.count]);lastN=c.count}});
+var scb=[be32(stsc.length)];stsc.forEach(function(e){scb.push(be32(e[0]),be32(e[1]),be32(1))});
+var stbl=mk('stbl',[u8.subarray(t.stsd.start,t.stsd.end),fbox('stts',0,0,sttsB),cttsBox||new Uint8Array(0),stss||new Uint8Array(0),fbox('stsc',0,0,scb),fbox('stsz',0,0,szb),fbox('stco',0,0,[be32(stco.length)].concat(stco))]);
+var minfParts=t.mi.filter(function(b){return b.type!=='stbl'}).map(function(b){return u8.subarray(b.start,b.end)});minfParts.push(stbl);
+var mdhd=new Uint8Array(u8.subarray(t.mdhd.start,t.mdhd.end)),mdv=new DataView(mdhd.buffer),mver=mdhd[8];if(mver===0)mdv.setUint32(24,dur);else mdv.setBigUint64(32,BigInt(dur));
+var tkhd=new Uint8Array(u8.subarray(t.tkhd.start,t.tkhd.end)),tdv=new DataView(tkhd.buffer),ms=Math.round(dur*movTs/t.ts);if(tkhd[8]===0)tdv.setUint32(28,ms);else tdv.setBigUint64(36,BigInt(ms));
+maxMs=Math.max(maxMs,ms);
+traks.push(mk('trak',[tkhd,mk('mdia',[mdhd,u8.subarray(t.hdlr.start,t.hdlr.end),mk('minf',minfParts)])]))});
+var mv=new Uint8Array(u8.subarray(mvhd.start,mvhd.end)),mvd=new DataView(mv.buffer);if(mv[8]===0)mvd.setUint32(24,maxMs);else mvd.setBigUint64(32,BigInt(maxMs));
+return mk('moov',[mv].concat(traks))}
+var fz=ftyp?ftyp.size:0,mo=build(0),hdr=8,mdatBase=fz+mo.length+hdr;mo=build(mdatBase);
+var out=new Uint8Array(fz+mo.length+hdr+newPos),p=0;
+if(ftyp){out.set(u8.subarray(ftyp.start,ftyp.end),0);p=fz}
+out.set(mo,p);p+=mo.length;
+var o2=new DataView(out.buffer);o2.setUint32(p,hdr+newPos);out[p+4]=109;out[p+5]=100;out[p+6]=97;out[p+7]=116;p+=8;
+mdats.forEach(function(m){out.set(u8.subarray(m.s,m.e),p);p+=m.e-m.s});
+return out}
+// WebM: write the missing Duration so players know the length
+function fixWebm(u8,ms){
+try{var i=0;function vint(o){var b=u8[o],l=1,m=0x80;while(l<=8&&!(b&m)){l++;m>>=1}var v=b&(m-1);for(var k=1;k<l;k++)v=v*256+u8[o+k];return {v:v,l:l,unk:v===Math.pow(2,7*l)-1}}
+function id(o){var b=u8[o],l=1,m=0x80;while(!(b&m)){l++;m>>=1}var v=0;for(var k=0;k<l;k++)v=v*256+u8[o+k];return {v:v,l:l}}
+var e=id(0),s=vint(e.l);var p=e.l+s.l+s.v;
+var seg=id(p),ss=vint(p+seg.l),sp=p+seg.l+ss.l,q=sp;
+while(q<u8.length){var a=id(q),b=vint(q+a.l),bodyS=q+a.l+b.l;
+if(a.v===0x1549A966){var body=u8.subarray(bodyS,bodyS+b.v),has=false,r=0;while(r<body.length){var ca=id2(body,r),cb=vint2(body,r+ca.l);if(ca.v===0x4489)has=true;r+=ca.l+cb.l+cb.v}
+if(has)return u8;
+var dur=new Uint8Array(11);dur[0]=0x44;dur[1]=0x89;dur[2]=0x88;new DataView(dur.buffer).setFloat64(3,ms);
+var nb=new Uint8Array(body.length+11);nb.set(body);nb.set(dur,body.length);
+var sz=nb.length,szb=new Uint8Array(4);szb[0]=0x10|((sz>>>24)&0x0f);szb[1]=(sz>>>16)&255;szb[2]=(sz>>>8)&255;szb[3]=sz&255;
+var out=new Uint8Array(u8.length+11+(4-b.l)),w=0;out.set(u8.subarray(0,q+a.l),w);w+=q+a.l;out.set(szb,w);w+=4;out.set(nb,w);w+=nb.length;out.set(u8.subarray(bodyS+b.v),w);return out}
+if(a.v===0x1F43B675)break;
+q=bodyS+b.v}
+return u8}catch(e){return u8}
+function id2(d,o){var b=d[o],l=1,m=0x80;while(!(b&m)){l++;m>>=1}var v=0;for(var k=0;k<l;k++)v=v*256+d[o+k];return {v:v,l:l}}
+function vint2(d,o){var b=d[o],l=1,m=0x80;while(l<=8&&!(b&m)){l++;m>>=1}var v=b&(m-1);for(var k=1;k<l;k++)v=v*256+d[o+k];return {v:v,l:l}}}
+async function fixRecording(blob,ms){
+try{var u=new Uint8Array(await blob.arrayBuffer()),type=(blob.type||'').toLowerCase();
+if(type.indexOf('mp4')>=0||(u[4]===0x66&&u[5]===0x74&&u[6]===0x79&&u[7]===0x70)){var o=defragMp4(u);if(o)return new Blob([o],{type:'video/mp4'})}
+else if(type.indexOf('webm')>=0){var w=fixWebm(u,ms);return new Blob([w],{type:'video/webm'})}}catch(e){}
+return blob}
 
 </script>
 </body>
