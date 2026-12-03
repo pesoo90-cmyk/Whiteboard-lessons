@@ -75,7 +75,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-
 <h1>صانع دروس السبورة</h1>
 <button type="button" id="install" style="display:none;margin-top:8px">تثبيت كبرنامج على الجهاز</button>
 
-<p class="sub">اكتب الدرس بالشكل البسيط ده، واضغط “شغّل” يتكتب على سبورة. <small>(إصدار 11)</small></p>
+<p class="sub">اكتب الدرس بالشكل البسيط ده، واضغط “شغّل” يتكتب على سبورة. <small>(إصدار 12)</small></p>
 
 <div class="card">
 <h2>الدرس</h2>
@@ -158,7 +158,8 @@ details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-
 <details open><summary>١) تصدير الفيديو</summary>
 <div class="row"><select id="mode" aria-label="نوع التصدير" style="width:auto"><option value="all" selected>فيديو واحد للدرس كله</option><option value="each">فيديو منفصل لكل خطوة</option></select>
 <select id="ratio" aria-label="شكل الفيديو" style="width:auto"><option value="v" selected>طولي 9:16 (تيك توك)</option><option value="h">عرضي 16:9 (يوتيوب)</option></select>
-<select id="vq" aria-label="جودة الفيديو" style="width:auto"><option value="std" selected>جودة عادية 720</option><option value="hd">جودة عالية 1080</option><option value="small">حجم صغير (واتساب)</option></select></div>
+<select id="vq" aria-label="جودة الفيديو" style="width:auto"><option value="std" selected>جودة عادية 720</option><option value="hd">جودة عالية 1080</option><option value="small">حجم صغير (واتساب)</option></select>
+<select id="xmethod" aria-label="طريقة التصدير" style="width:auto"><option value="auto" selected>التصدير: تلقائي (الأفضل)</option><option value="realtime">التصدير: تسجيل مباشر</option></select></div>
 <div class="row"><button type="button" class="alt" id="chk">فحص قبل التصدير</button></div>
 <div id="chkout" class="help" style="display:none"></div>
 <div class="row"><button type="button" id="xgo">اعمل الفيديو</button></div>
@@ -766,6 +767,7 @@ for(var k=0;k<jobs.length;k++){var r=await recOne(jobs[k].list,gap,W,H,!per,jobs
 xmsg('خلصت. اضغط حفظ على كل فيديو.')
 }catch(e){xmsg('حصل خطأ في التسجيل: '+(e&&e.name||'')+' '+(e&&e.message||''))}
 recBusy=false;$('xgo').disabled=false}
+
 
 
 
@@ -1765,7 +1767,7 @@ if(size===1){size=Number(dv.getBigUint64(pos+8));hdr=16}else if(size===0)size=en
 if(size<hdr||pos+size>end)break;
 out.push({type:type,start:pos,size:size,hdr:hdr,body:pos+hdr,end:pos+size});pos+=size}
 return out}
-function defragMp4(u8){
+function defragMp4(u8,wantTracks){
 var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),top=readBoxes(u8,0,u8.length);
 var ftyp=top.filter(function(b){return b.type==='ftyp'})[0],moov=top.filter(function(b){return b.type==='moov'})[0];
 if(!moov||!top.some(function(b){return b.type==='moof'}))return null;
@@ -1797,6 +1799,7 @@ if(f&0x100){dur=dv.getUint32(q);q+=4}if(f&0x200){size=dv.getUint32(q);q+=4}if(f&
 if(f&0x800){cto=ver?dv.getInt32(q):dv.getUint32(q);q+=4}
 tr.samples.push({o:off,s:size,d:dur,sync:!(flags&0x10000),c:cto});off+=size;chunk.count++}
 prevEnd=off;chunk.first=chunk.off;tr.chunks.push(chunk)})})});
+if(wantTracks)return {tracks:tracks,order:order};
 // build tables
 var movTs=dv.getUint32(mvhd.body+(u8[mvhd.body]?20:12)),maxMs=0;
 function build(mdatBase){
@@ -1848,6 +1851,157 @@ try{var u=new Uint8Array(await blob.arrayBuffer()),type=(blob.type||'').toLowerC
 if(type.indexOf('mp4')>=0||(u[4]===0x66&&u[5]===0x74&&u[6]===0x79&&u[7]===0x70)){var o=defragMp4(u);if(o)return new Blob([o],{type:'video/mp4'})}
 else if(type.indexOf('webm')>=0){var w=fixWebm(u,ms);return new Blob([w],{type:'video/webm'})}}catch(e){}
 return blob}
+
+
+// ===== v12: offline export (does not depend on the screen staying on) + safe real-time fallback
+function u16(n){var a=new Uint8Array(2);a[0]=(n>>8)&255;a[1]=n&255;return a}
+function cat(parts){var n=0,i;for(i=0;i<parts.length;i++)n+=parts[i].length;var o=new Uint8Array(n),p=0;for(i=0;i<parts.length;i++){o.set(parts[i],p);p+=parts[i].length}return o}
+function bytes(){return new Uint8Array(Array.prototype.slice.call(arguments))}
+function zeros(n){return new Uint8Array(n)}
+function ds(tag,payload){var l=payload.length;return cat([bytes(tag,0x80|((l>>21)&0x7f),0x80|((l>>14)&0x7f),0x80|((l>>7)&0x7f),l&0x7f),payload])}
+function str4(s){return bytes(s.charCodeAt(0),s.charCodeAt(1),s.charCodeAt(2),s.charCodeAt(3))}
+var MATRIX=cat([be32(0x10000),be32(0),be32(0),be32(0),be32(0x10000),be32(0),be32(0),be32(0),be32(0x40000000)]);
+function trakBox(o){
+var S=o.samples,dur=0,i;S.forEach(function(s){dur+=s.dur});
+var stts=[],cur=null;S.forEach(function(s){if(cur&&cur.d===s.dur)cur.n++;else{cur={d:s.dur,n:1};stts.push(cur)}});
+var sttsB=[be32(stts.length)];stts.forEach(function(e){sttsB.push(be32(e.n),be32(e.d))});
+var stss=null;if(o.video){var ss=[];S.forEach(function(s,k){if(s.sync)ss.push(k+1)});var sb=[be32(ss.length)];ss.forEach(function(k){sb.push(be32(k))});stss=fbox('stss',0,0,sb)}
+var szb=[be32(0),be32(S.length)];S.forEach(function(s){szb.push(be32(s.d.length))});
+var scb=[be32(o.stsc.length)];o.stsc.forEach(function(e){scb.push(be32(e[0]),be32(e[1]),be32(1))});
+var stco=[be32(o.chunkOffsets.length)];o.chunkOffsets.forEach(function(x){stco.push(be32(x))});
+var stbl=mk('stbl',[o.stsd,fbox('stts',0,0,sttsB),stss||zeros(0),fbox('stsc',0,0,scb),fbox('stsz',0,0,szb),fbox('stco',0,0,stco)]);
+var hdlr=fbox('hdlr',0,0,[be32(0),str4(o.video?'vide':'soun'),zeros(12),bytes(0)]);
+var media=o.video?fbox('vmhd',0,1,[zeros(8)]):fbox('smhd',0,0,[zeros(4)]);
+var dinf=mk('dinf',[fbox('dref',0,0,[be32(1),fbox('url ',0,1,[])])]);
+var movMs=Math.round(dur*1000/o.ts);
+var tkhd=fbox('tkhd',0,3,[be32(0),be32(0),be32(o.id),be32(0),be32(movMs),zeros(8),u16(0),u16(0),u16(o.video?0:0x100),u16(0),MATRIX,be32(o.video?o.W*65536:0),be32(o.video?o.H*65536:0)]);
+var mdhd=fbox('mdhd',0,0,[be32(0),be32(0),be32(o.ts),be32(dur),u16(0x55c4),u16(0)]);
+return {box:mk('trak',[tkhd,mk('mdia',[mdhd,hdlr,mk('minf',[media,dinf,stbl])])]),movMs:movMs}}
+function muxMp4(o){
+// o: {W,H,vTs,vSamples,vDesc,aSamples,aTs,aKind,aDesc,sr,ch} ; samples: {d:Uint8Array,dur,sync}
+var hasA=!!(o.aSamples&&o.aSamples.length);
+var avc1=mk('avc1',[zeros(6),u16(1),zeros(16),u16(o.W),u16(o.H),be32(0x480000),be32(0x480000),be32(0),u16(1),zeros(32),u16(0x18),u16(0xffff),mk('avcC',[o.vDesc])]);
+var vStsd=fbox('stsd',0,0,[be32(1),avc1]);
+var aStsd=null;
+if(hasA){var ent;
+if(o.aKind==='aac'){var esds=fbox('esds',0,0,[ds(3,cat([u16(0),bytes(0),ds(4,cat([bytes(0x40,0x15),zeros(3),be32(0),be32(0),ds(5,o.aDesc)])),ds(6,bytes(2))]))]);
+ent=mk('mp4a',[zeros(6),u16(1),zeros(8),u16(o.ch),u16(16),u16(0),u16(0),be32(o.sr*65536),esds])}
+else{var h=o.aDesc,dv=new DataView(h.buffer,h.byteOffset,h.byteLength),ch=h[9],pre=dv.getUint16(10,true),rate=dv.getUint32(12,true),gain=dv.getInt16(16,true);
+var dops=mk('dOps',[bytes(0,ch),u16(pre),be32(rate),u16(gain&0xffff),bytes(0)]);
+ent=mk('Opus',[zeros(6),u16(1),zeros(8),u16(o.ch),u16(16),u16(0),u16(0),be32(o.sr*65536),dops])}
+aStsd=fbox('stsd',0,0,[be32(1),ent])}
+// interleave in ~1 s chunks
+var vS=o.vSamples,aS=hasA?o.aSamples:[],vi=0,ai=0,vChunks=[],aChunks=[],blocks=[],secV=o.vTs,secA=hasA?o.aTs:1,vT=0,aT=0,k=0;
+var chunkList=[];
+while(vi<vS.length||ai<aS.length){
+var endT=(k+1);var vc=[],ac=[];
+while(vi<vS.length&&vT<endT*secV){vc.push(vS[vi]);vT+=vS[vi].dur;vi++}
+while(ai<aS.length&&aT<endT*secA){ac.push(aS[ai]);aT+=aS[ai].dur;ai++}
+if(vc.length)chunkList.push({t:'v',s:vc});if(ac.length)chunkList.push({t:'a',s:ac});k++}
+function build(base){
+var pos=base,vOff=[],aOff=[],vStsc=[],aStsc=[],lv=-1,la=-1,parts=[];
+chunkList.forEach(function(c){var n=c.s.length;
+if(c.t==='v'){vOff.push(pos);if(n!==lv){vStsc.push([vOff.length,n]);lv=n}}else{aOff.push(pos);if(n!==la){aStsc.push([aOff.length,n]);la=n}}
+c.s.forEach(function(s){pos+=s.d.length})});
+var vt=trakBox({id:1,video:true,W:o.W,H:o.H,ts:o.vTs,samples:vS,stsd:vStsd,stsc:vStsc,chunkOffsets:vOff});
+var traks=[vt.box],maxMs=vt.movMs;
+if(hasA){var at=trakBox({id:2,video:false,ts:o.aTs,samples:aS,stsd:aStsd,stsc:aStsc,chunkOffsets:aOff});traks.push(at.box);maxMs=Math.max(maxMs,at.movMs)}
+var mvhd=fbox('mvhd',0,0,[be32(0),be32(0),be32(1000),be32(maxMs),be32(0x10000),u16(0x100),zeros(10),MATRIX,zeros(24),be32(hasA?3:2)]);
+return mk('moov',[mvhd].concat(traks))}
+var ftyp=mk('ftyp',[str4('isom'),be32(512),str4('isom'),str4('iso2'),str4('avc1'),str4('mp41')]);
+var mo=build(0),base=ftyp.length+mo.length+8;mo=build(base);
+var total=0;chunkList.forEach(function(c){c.s.forEach(function(s){total+=s.d.length})});
+var out=new Uint8Array(ftyp.length+mo.length+8+total),p=0;
+out.set(ftyp,0);p=ftyp.length;out.set(mo,p);p+=mo.length;
+new DataView(out.buffer).setUint32(p,8+total);out.set(str4('mdat'),p+4);p+=8;
+chunkList.forEach(function(c){c.s.forEach(function(s){out.set(s.d,p);p+=s.d.length})});
+return out}
+
+async function pickVideoCodec(W,H,bps){
+var cands=['avc1.640028','avc1.4d0028','avc1.42002a','avc1.42001f'];
+for(var i=0;i<cands.length;i++){try{var c={codec:cands[i],width:W,height:H,bitrate:bps,framerate:30,avc:{format:'avc'}},s=await VideoEncoder.isConfigSupported(c);if(s&&s.supported)return c}catch(e){}}
+return null}
+async function pickAudioCodec(){
+var c={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:128000};
+if(!window.__TEST_OPUS){try{var s=await AudioEncoder.isConfigSupported(c);if(s&&s.supported)return {cfg:c,kind:'aac'}}catch(e){}}
+if(window.__TEST_OPUS){var o={codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:96000};try{var s2=await AudioEncoder.isConfigSupported(o);if(s2&&s2.supported)return {cfg:o,kind:'opus'}}catch(e){}}
+return null}
+function offlineCapable(){return typeof VideoEncoder!=='undefined'&&typeof AudioEncoder!=='undefined'&&typeof VideoFrame!=='undefined'&&typeof AudioData!=='undefined'&&typeof OfflineAudioContext!=='undefined'}
+function yieldUI(){return new Promise(function(r){setTimeout(r,0)})}
+async function offlineExport(list,gap,W,H,useAudio,label){
+if(!offlineCapable())throw new Error('nocodec');
+await prepClips();
+var fps=30,tl=timeline(gap,list),off=$('intro').checked?2.5:0,useNar=useAudio&&audioBuf,sfxOn=$('sfx')&&$('sfx').checked,cplan=clipPlan(tl,W,H,gap);
+if(useAudio&&$('mic').checked&&!useNar)throw new Error('mic');
+if(useNar)tl.total=Math.max(tl.total,off*1000+audioBuf.duration*1000+600);
+var needA=useNar||musBuf||sfxOn||cplan.length>0;
+var bps=VBPS,vcfg=await pickVideoCodec(W,H,bps);if(!vcfg)throw new Error('novideo');
+var acfg=null;if(needA){acfg=await pickAudioCodec();if(!acfg)throw new Error('noaudio')}
+var secs=tl.total/1000,N=Math.ceil(secs*fps);
+// audio mix (rendered faster than real time)
+var aSamples=[],aDesc=null;
+if(needA){
+xmsg(label+' (تجهيز الصوت)');
+var sr=48000,oc=new OfflineAudioContext(2,Math.ceil(secs*sr),sr),dest=oc.destination;
+if(useNar){var ns=oc.createBufferSource();ns.buffer=audioBuf;ns.connect(dest);ns.start(off)}
+if(musBuf){var ms=oc.createBufferSource();ms.buffer=musBuf;ms.loop=true;var gn=oc.createGain();gn.gain.value=(+$('mvol').value)/100;ms.connect(gn);gn.connect(dest);ms.start(0)}
+if(sfxOn||cplan.length){var bus=oc.createGain();bus.gain.value=1;bus.connect(dest);var plan=(sfxOn?sfxPlan(tl,W,H,gap):[]).concat(cplan),vol=($('sfxv')?+$('sfxv').value:45)/100;plan.forEach(function(ev){sfxPlay(oc,bus,ev,ev.t/1000,vol)})}
+var mixed=await oc.startRendering();
+var aerr=null,aenc=new AudioEncoder({output:function(ch,meta){var u=new Uint8Array(ch.byteLength);ch.copyTo(u);aSamples.push({d:u,dur:Math.max(1,Math.round((ch.duration||21333)*sr/1e6))});if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!aDesc){var d=meta.decoderConfig.description;aDesc=d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength))}},error:function(e){aerr=e}});
+aenc.configure(acfg.cfg);
+var L=mixed.getChannelData(0),R=mixed.numberOfChannels>1?mixed.getChannelData(1):L,blk=4096;
+for(var i=0;i<L.length;i+=blk){var n=Math.min(blk,L.length-i),pl=new Float32Array(n*2);pl.set(L.subarray(i,i+n),0);pl.set(R.subarray(i,i+n),n);
+var ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/sr*1e6),data:pl});aenc.encode(ad);ad.close();
+if(aenc.encodeQueueSize>16)await yieldUI();if(aerr)throw aerr}
+await aenc.flush();if(aerr)throw aerr;aenc.close()}
+// video frames
+var c=document.createElement('canvas');c.width=W;c.height=H;
+var vSamples=[],vDesc=null,verr=null,venc=new VideoEncoder({output:function(ch,meta){var u=new Uint8Array(ch.byteLength);ch.copyTo(u);vSamples.push({d:u,dur:1000,sync:ch.type==='key'});if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!vDesc){var d=meta.decoderConfig.description;vDesc=d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength))}},error:function(e){verr=e}});
+venc.configure(vcfg);
+for(var f=0;f<N;f++){
+drawFrame(c,W,H,tl,Math.min(f*1000/fps,tl.total-1),gap);
+var vf=new VideoFrame(c,{timestamp:Math.round(f*1e6/fps)});venc.encode(vf,{keyFrame:f%60===0});vf.close();
+if(verr)throw verr;
+while(venc.encodeQueueSize>6){await yieldUI();if(verr)throw verr}
+if(f%5===0){xmsg('بيصدّر: '+label+' (تصدير سريع) '+Math.round(f/N*100)+'%');await yieldUI()}}
+await venc.flush();if(verr)throw verr;venc.close();
+if(!vDesc||!vSamples.length)throw new Error('noconfig');
+if(needA&&(!aDesc||!aSamples.length))throw new Error('noaconfig');
+// fix video durations from the actual frame count
+var mp4=muxMp4({W:W,H:H,vTs:30000,vSamples:vSamples.map(function(s){return {d:s.d,dur:1000,sync:s.sync}}),vDesc:vDesc,aSamples:needA?aSamples:null,aTs:48000,aKind:acfg?acfg.kind:'aac',aDesc:aDesc,sr:48000,ch:2});
+return {blob:new Blob([mp4],{type:'video/mp4'}),ext:'mp4'}}
+
+// wake lock + safe wrapper
+var _wl=null;
+async function keepAwake(on){try{if(on){if(navigator.wakeLock)_wl=await navigator.wakeLock.request('screen')}else if(_wl){await _wl.release();_wl=null}}catch(e){}}
+async function exportOne(list,gap,W,H,useAudio,label){
+var m=$('xmethod')?$('xmethod').value:'auto';
+await keepAwake(true);
+try{
+if(m!=='realtime'){
+try{var r=await offlineExport(list,gap,W,H,useAudio,label);return r}catch(e){
+if(m==='offline')throw e;
+xmsg('التصدير السريع مش متاح على الجهاز ده ('+(e&&e.message||'خطأ')+')، هنسجّل مباشرة. سيبي الشاشة شغّالة.')}}
+var hidden=false;function vis(){if(document.hidden)hidden=true}
+document.addEventListener('visibilitychange',vis);
+try{var rr=await recOne(list,gap,W,H,useAudio,label)}finally{document.removeEventListener('visibilitychange',vis)}
+if(hidden)throw new Error('الشاشة اتقفلت أو خرجتي من الصفحة أثناء التسجيل، فالفيديو ناقص. اتركي الشاشة شغّالة وجرّبي تاني، أو اختاري جودة أقل.');
+return rr
+}finally{await keepAwake(false)}}
+exportVideo=async function(){
+if(recBusy)return;
+var sz=vsize(),W=sz[0],H=sz[1],gap=+$('speed').value;
+xmsg('بيجهّز التصدير...');
+try{await Promise.all([document.fonts.load('700 40px Caveat'),document.fonts.load('800 30px Cairo')])}catch(e){}
+recBusy=true;$('xgo').disabled=true;$('vlist').innerHTML='';
+try{
+var per=$('mode').value==='each';
+var jobs=per?steps.map(function(s,k){return {list:[s],name:'خطوة '+(k+1)+': '+s.t}}):[{list:steps,name:'الدرس كله'}];
+for(var k=0;k<jobs.length;k++){var r=await exportOne(jobs[k].list,gap,W,H,!per,jobs[k].name+' ('+(k+1)+'/'+jobs.length+')');addVideoRow(jobs[k].name,r,k)}
+xmsg('خلصت. اضغطي حفظ أو مشاركة على كل فيديو.')
+}catch(e){xmsg('حصل خطأ في التصدير: '+(e&&e.message||e&&e.name||'')) }
+recBusy=false;$('xgo').disabled=false};
+$('xgo').onclick=function(){exportVideo()};
 
 </script>
 </body>
